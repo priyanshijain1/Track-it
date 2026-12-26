@@ -61,3 +61,27 @@ class HabitLogResponse(BaseModel):
     log_date: date
     completed: bool
     model_config = ConfigDict(from_attributes=True)
+
+
+class HabitDetailResponse(HabitResponse):
+    check_ins: list[HabitLogResponse] = Field(default_factory=list)
+
+
+
+class HabitProgress(BaseModel):
+    habit_id: int
+    name: str
+    is_active: bool
+    current_streak: int
+    best_streak: int
+    completion_rate: float = Field(ge=0, le=100)
+    completed_days: int
+    elapsed_days: int
+
+
+class DashboardResponse(BaseModel):
+    user_id: int
+    total_habits: int
+    active_habits: int
+    total_completed_checkins: int
+    habits: list[HabitProgress]
