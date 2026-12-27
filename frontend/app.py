@@ -18,7 +18,7 @@ from api import (
 )
 
 
-st.set_page_config(page_title="Track-it",page_icon="🎯",layout="wide")
+st.set_page_config(page_title="Track-it",layout="wide")
 
 
 if "token" not in st.session_state:
@@ -87,7 +87,7 @@ def logout():
 
 
 def authentication_page():
-    st.title("🎯Track-it: Habit Tracker")
+    st.title("Track-it: Habit Tracker")
     st.caption("Build consistency, one day at a time.")
 
     login_tab, register_tab = st.tabs(["Login", "Create account"])
@@ -758,7 +758,7 @@ def history_page():
             history_rows.append({
                 "Date": item.get("log_date"),
                 "Completed": (
-                    "✅ Yes" if item.get("completed") else "❌ No"
+                    "Yes" if item.get("completed") else "No"
                 ),
             })
 
@@ -815,7 +815,7 @@ def main():
 
 
 
-    st.sidebar.title("🎯 Track-it")
+    st.sidebar.title("Track-it")
 
     st.sidebar.caption(
         f"Welcome, {user.get('name', 'User')}"
