@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routers import habits
+from app.routers import check_ins, dashboard, habits
 
 app = FastAPI(
     title = "Habit Tracker API",
@@ -8,9 +8,11 @@ app = FastAPI(
 )
 
 app.include_router(habits.router)
+app.include_router(check_ins.router)
+app.include_router(dashboard.router)
 
 @app.get("/")
-def func():
+def root():
     return {
         "message": "Welcome to the Habit Tracker!"
     }
