@@ -7,7 +7,7 @@ from datetime import date, timedelta
 from app.database import get_db
 from app.models import Habit, HabitLog, User
 from app.schemas import DashboardResponse, HabitProgress
-
+from app.auth import get_current_user
 
 router = APIRouter(prefix="/dashboard", tags=["Dashboard"])
 
@@ -62,11 +62,11 @@ def calculate_current_streak(completed_dates: set[date]) -> int:
 
 @router.get("/progress", response_model=DashboardResponse)
 def get_dashboard_progress(
-    user_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     
-    user = db.get(User, user_id)
+    user = db.get(User, current_user.id)
     if user is None:
         raise HTTPException(
             status_code=404,
@@ -74,7 +74,7 @@ def get_dashboard_progress(
         )
 
     habits = db.scalars(
-        select(Habit).where(Habit.user_id == user_id)
+        select(Habit).where(Habit.user_id == current_user.id)
     ).all()
 
     
@@ -82,7 +82,7 @@ def get_dashboard_progress(
         select(HabitLog.habit_id, HabitLog.log_date)
         .join(Habit, Habit.id == HabitLog.habit_id)
         .where(
-            Habit.user_id == user_id,
+            Habit.user_id == current_user.id,
             HabitLog.completed.is_(True)
         )
     )
@@ -128,7 +128,7 @@ def get_dashboard_progress(
         )
 
     return DashboardResponse(
-        user_id=user_id,
+        user_id=current_user.id,
         total_habits=len(habits),
         active_habits=sum(
             1 for habit in habits if habit.is_active

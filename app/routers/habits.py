@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models import Habit, HabitLog, User
 from app.schemas import HabitCreate, HabitUpdate, HabitResponse, HabitDetailResponse
+from app.auth import get_current_user
 
 from datetime import date
 
@@ -19,11 +20,11 @@ router = APIRouter(prefix="/habits",tags=["Habits"])
 )
 def create_habit(
     habit_data: HabitCreate,
-    user_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     #check if user exists
-    user = db.get(User, user_id)
+    user = db.get(User, current_user.id)
 
     if user is None:
         raise HTTPException(
@@ -33,7 +34,7 @@ def create_habit(
 
 
     habit_values = habit_data.model_dump()
-    new_habit = Habit(**habit_values,user_id=user_id)
+    new_habit = Habit(**habit_values,user_id=current_user.id)
 
     db.add(new_habit)
     db.commit()
@@ -46,9 +47,9 @@ def create_habit(
 
 #get all habits of a user
 @router.get("",response_model=list[HabitResponse])
-def get_habits(user_id: int, db: Session = Depends(get_db)):
+def get_habits(current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     statement = select(Habit).where(
-        Habit.user_id == user_id
+        Habit.user_id == current_user.id
     )
 
     habits = db.scalars(statement).all()
@@ -61,7 +62,7 @@ def get_habits(user_id: int, db: Session = Depends(get_db)):
 @router.get("/{habit_id}", response_model=HabitDetailResponse)
 def get_habit(
     habit_id: int,
-    user_id: int,
+    current_user: User = Depends(get_current_user),
     start_date: date | None = Query(default=None),
     end_date: date | None = Query(default=None),
     skip: int = Query(default=0, ge=0),
@@ -71,7 +72,7 @@ def get_habit(
     habit = db.scalar(
         select(Habit).where(
             Habit.id == habit_id,
-            Habit.user_id == user_id
+            Habit.user_id == current_user.id
         )
     )
     if habit is None:
@@ -126,12 +127,12 @@ def get_habit(
 def update_habit(
     habit_id: int,
     habit_data: HabitUpdate,
-    user_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     statement = select(Habit).where(
         Habit.id == habit_id,
-        Habit.user_id == user_id
+        Habit.user_id == current_user.id
     )
 
     habit = db.scalar(statement)
@@ -172,11 +173,11 @@ def update_habit(
 
 #delete a habit and its data
 @router.delete("/{habit_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_habit(habit_id: int, user_id: int, db: Session = Depends(get_db)):
+def delete_habit(habit_id: int, current_user: User = Depends(get_current_user), db: Session = Depends(get_db)):
 
     statement = select(Habit).where(
         Habit.id == habit_id,
-        Habit.user_id == user_id
+        Habit.user_id == current_user.id
     )
 
     habit = db.scalar(statement)

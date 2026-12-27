@@ -1,5 +1,5 @@
 from fastapi import FastAPI
-from app.routers import check_ins, dashboard, habits
+from app.routers import auth, check_ins, dashboard, habits
 
 app = FastAPI(
     title = "Habit Tracker API",
@@ -7,6 +7,7 @@ app = FastAPI(
     version = "1.0.0"
 )
 
+app.include_router(auth.router)
 app.include_router(habits.router)
 app.include_router(check_ins.router)
 app.include_router(dashboard.router)
