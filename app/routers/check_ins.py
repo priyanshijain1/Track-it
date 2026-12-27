@@ -4,8 +4,9 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from datetime import date
+from app.auth import get_current_user
 from app.database import get_db
-from app.models import Habit, HabitLog
+from app.models import Habit, HabitLog, User
 from app.schemas import HabitLogCreate, HabitLogResponse
 
 
@@ -17,15 +18,15 @@ router = APIRouter(prefix="/habits", tags=["Habit Check-ins"])
 def create_check_in(
     habit_id: int,
     log_data: HabitLogCreate,
-    user_id: int,
     response: Response,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
 ):
 
     habit = db.scalar(
         select(Habit).where(
             Habit.id == habit_id,
-            Habit.user_id == user_id
+            Habit.user_id == current_user.id
         )
     )
 
